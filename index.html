@@ -14,7 +14,7 @@
 </style>
 </head>
 <body>
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');setTimeout(function(){var l=document.getElementById('loader');if(l){l.classList.add('done');document.body.style.overflow='';}},6500)</script>
 <div id="loader" role="status" aria-label="Welcome to Norma Akamumpa's profile">
 <div class="loader-name"><div class="eyebrow">Luxoriax Auto Group</div><strong>Norma Akamumpa</strong><small>EXECUTIVE TRAVEL, REDEFINED.</small></div>
 <div class="cluster"><svg id="cluster" viewBox="0 0 720 330" aria-hidden="true">
@@ -51,7 +51,7 @@ const fleet=[
 ['Mercedes-Benz ML BlueTEC','SUV',4,700000,'01KWCFHB3WW6AG5EJ9KCC349HV','Bluetooth · navigation · privacy glass','ml-bluetech']];
 const sections=['profile','services','fleet','booking'];
 function route(){const hash=location.hash.slice(1), active=sections.includes(hash)?hash:'profile';sections.forEach(s=>$(s).hidden=s!==active);document.querySelectorAll('.nav a').forEach(a=>{if(a.hash==='#'+active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});if(active==='fleet'&&!$('cars').children.length)renderCars();window.scrollTo(0,0)}
-window.addEventListener('hashchange',route);route();
+window.addEventListener('hashchange',route);
 $('serviceList').innerHTML=services.map((s,i)=>'<article class="service"><span class="num">0'+(i+1)+' / SERVICE</span><h3>'+s[0]+'</h3><p>'+s[1]+'</p><a href="#booking" data-service="'+i+'">Request this service ↗</a></article>').join('');
 $('serviceSelect').innerHTML=services.map(s=>'<option>'+s[0]+'</option>').join('')+'<option>Other / bespoke request</option>';
 $('vehicleSelect').innerHTML='<option>Recommend a vehicle</option>'+fleet.map(c=>'<option>'+c[0]+'</option>').join('');
@@ -64,6 +64,7 @@ $('quote').addEventListener('submit',e=>{e.preventDefault();const f=new FormData
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2500)}
 $('saveContact').addEventListener('click',()=>{const v=['BEGIN:VCARD','VERSION:3.0','N:Akamumpa;Norma;;;','FN:Norma Akamumpa','ORG:Luxoriax Auto Group Ltd','TITLE:Sales Executive','TEL;TYPE=WORK,VOICE:+256200905003','TEL;TYPE=CELL:+256757076489','EMAIL;TYPE=INTERNET:Nenakampa47@gmail.com','URL:https://luxoriaxautogroup.com/','ADR;TYPE=WORK:;;Naluwu Complex, Naguru;Kampala;;;Uganda','END:VCARD'].join('\r\n')+'\r\n';const u=URL.createObjectURL(new Blob([v],{type:'text/vcard;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='Norma-Akamumpa.vcf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)});
 $('share').addEventListener('click',async()=>{const url=location.origin+location.pathname;try{if(navigator.share){await navigator.share({title:'Norma Akamumpa | Luxoriax',text:'Connect with Norma at Luxoriax Auto Group',url});return}if(navigator.clipboard){await navigator.clipboard.writeText(url);toast('Profile link copied');return}}catch(e){if(e.name==='AbortError')return}window.prompt('Copy profile link:',url)});
+route();
 const ns='http://www.w3.org/2000/svg';function el(tag,attrs,parent){const x=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>x.setAttribute(k,v));parent.appendChild(x);return x}
 function dial(id,cx,cy,max,step,label){const g=$(id), polar=(angle,r)=>[cx+Math.cos(angle*Math.PI/180)*r,cy+Math.sin(angle*Math.PI/180)*r];el('circle',{cx,cy,r:145,fill:'url(#chrome)'},g);el('circle',{cx,cy,r:139,fill:'url(#dial)',stroke:'#08090b','stroke-width':5},g);el('circle',{cx,cy,r:128,fill:'none',stroke:'#a7b7cf','stroke-width':1,opacity:.45},g);
 const total=48;for(let i=0;i<=total;i++){const a=135+270*i/total,major=i%6===0,p=polar(a,124),q=polar(a,major?110:117),red=i>=42;el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:red?'#e55953':major?'#e5edf9':'#65788e','stroke-width':major?2.2:1},g)}
