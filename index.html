@@ -64,7 +64,34 @@ let filter='All';const money=n=>n.toLocaleString('en-UG');
 function renderCars(){const q=$('search').value.toLowerCase().trim();const matching=fleet.filter(c=>(filter==='All'||c[1]===filter)&&(c[0]+' '+c[5]).toLowerCase().includes(q));$('cars').innerHTML=matching.length?matching.map(c=>'<article class="car"><div class="car-image"><img loading="lazy" decoding="async" src="'+imageBase+c[4]+'.webp" alt="'+c[0]+'"><span class="car-tag">'+c[1]+' · '+c[2]+' PAX</span></div><div class="car-body"><h3>'+c[0]+'</h3><p>'+c[5]+'</p><div class="price"><small>Town service from</small>UGX '+money(c[3])+'</div><div class="car-links"><a class="btn" href="'+site+'/fleet/'+c[6]+'-car-hire-in-uganda" target="_blank" rel="noopener">Details ↗</a><a class="btn gold" href="#booking" data-vehicle="'+fleet.indexOf(c)+'">Enquire</a></div></div></article>').join(''):'<p>No matching vehicles. Try another search.</p>';document.querySelectorAll('.car-image img').forEach(img=>img.addEventListener('error',()=>{if(img.dataset.retried)return;img.dataset.retried='1';img.src=site+'/_next/image?url='+encodeURIComponent(img.src)+'&w=640&q=75'}))}
 $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-type]');if(!b)return;filter=b.dataset.type;document.querySelectorAll('.filter').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderCars()});$('search').addEventListener('input',renderCars);$('cars').addEventListener('click',e=>{const a=e.target.closest('[data-vehicle]');if(!a)return;e.preventDefault();location.href=wa+encodeURIComponent('Hello Norma, I am interested in hiring the '+fleet[Number(a.dataset.vehicle)][0]+'. Please share availability and a quotation.');});
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2500)}
-$('saveContact').addEventListener('click',()=>{const v=['BEGIN:VCARD','VERSION:3.0','N:Akamumpa;Norma;;;','FN:Norma Akamumpa','ORG:Luxoriax Auto Group Ltd','TITLE:Sales Executive','TEL;TYPE=WORK,VOICE:+256200905003','TEL;TYPE=CELL:+256757076489','EMAIL;TYPE=INTERNET:Nenakampa47@gmail.com','URL:https://luxoriaxautogroup.com/','ADR;TYPE=WORK:;;Naluwu Complex, Naguru;Kampala;;;Uganda','END:VCARD'].join('\r\n')+'\r\n';const u=URL.createObjectURL(new Blob([v],{type:'text/vcard;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='Norma-Akamumpa.vcf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)});
+$('saveContact').addEventListener('click',()=>{
+  const escapeVCard=value=>String(value).replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,');
+  const foldVCard=line=>{let output='',bytes=0;const encoder=new TextEncoder();for(const ch of line){const size=encoder.encode(ch).length;if(bytes+size>75){output+='\r\n ';bytes=1}output+=ch;bytes+=size}return output};
+  const notes=[
+    'Norma Akamumpa - Sales Executive at Luxoriax Auto Group (U) Limited, Kampala, Uganda.',
+    'Premium luxury car hire, car rental, vehicle hire, executive transportation and chauffeur-driven mobility. Contact Norma for vehicle recommendations, availability, rates, quotations and bookings.',
+    'SERVICES: Executive transportation; private chauffeur services (chauffeur, chauffer, driver, car with driver); VIP airport transfers, Entebbe airport pickup and drop-off; wedding car hire, bridal cars and luxury convoys; corporate fleet partnerships, corporate transport and business travel; automotive upgrades, upholstery, audio systems and vehicle detailing.',
+    'LUXURY FLEET: Mercedes-Benz G Wagon 2020 (G-Wagon, G Wagon, G-Wagen, G Class, G-Class); Mercedes-Benz G 63 AMG (G63, G63 AMG); Range Rover Sport (Land Rover, Range Rover); Range Rover Vogue; Mercedes-Benz GLE (GLE, GELE, Mercedes GLE); Mercedes-Benz V-Class (V Class, VClass, executive van); Mercedes-Benz S-Class (S Class, SClass, luxury sedan); Toyota Land Cruiser (Landcruiser, Land Cruiser); Mercedes-Benz ML BlueTEC (ML, ML BlueTEC).',
+    'SEARCH KEYWORDS: Luxury cars, luxury car hire Uganda, car hire Kampala, rent a car, car rental Uganda, Mercedes, Benz, AMG, Range Rover, SUV, executive SUV, premium vehicles, luxury van, private driver, chauffeur, chauffer, airport transfer, VIP transport, executive travel, wedding cars, fleet hire, corporate mobility, Naguru, Entebbe, Kampala.',
+    'OFFICE: Naluwu Complex, Naguru, Kampala, Uganda.',
+    'WhatsApp: +256 757 076 489. Telephone: +256 200 905 003.',
+    'Website: https://luxoriaxautogroup.com/',
+    'Instagram: @luxoriax.auto.group',
+    'Digital profile: https://mdanson27.github.io/nkwanzi-profile/'
+  ].join('\n\n');
+  const v=[
+    'BEGIN:VCARD','VERSION:3.0','N:Akamumpa;Norma;;;','FN:Norma Akamumpa',
+    'ORG:Luxoriax Auto Group Ltd;Luxury Vehicle Hire and Chauffeur Services',
+    'TITLE:Sales Executive','ROLE:Luxury Car Hire and Executive Transportation',
+    'TEL;TYPE=WORK,VOICE:+256200905003','TEL;TYPE=CELL:+256757076489',
+    'EMAIL;TYPE=INTERNET,WORK:Nenakampa47@gmail.com',
+    'URL:https://luxoriaxautogroup.com/','URL:https://mdanson27.github.io/nkwanzi-profile/',
+    'ADR;TYPE=WORK:;;Naluwu Complex\, Naguru;Kampala;;;Uganda'.replace('Complex,','Complex\\,'),
+    'CATEGORIES:Luxury Car Hire,Chauffeur Services,Range Rover,Mercedes-Benz,GLE,G63 AMG,Airport Transfers,Wedding Cars,Corporate Fleet',
+    'NOTE:'+escapeVCard(notes),'END:VCARD'
+  ].map(foldVCard).join('\r\n')+'\r\n';
+  const u=URL.createObjectURL(new Blob([v],{type:'text/vcard;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='Norma-Akamumpa-Luxoriax.vcf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);
+});
 $('share').addEventListener('click',async()=>{const url=location.origin+location.pathname;try{if(navigator.share){await navigator.share({title:'Norma Akamumpa | Luxoriax',text:'Connect with Norma at Luxoriax Auto Group',url});return}if(navigator.clipboard){await navigator.clipboard.writeText(url);toast('Profile link copied');return}}catch(e){if(e.name==='AbortError')return}window.prompt('Copy profile link:',url)});
 renderCars();route();syncScroll();
 const ns='http://www.w3.org/2000/svg';function el(tag,attrs,parent){const x=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>x.setAttribute(k,v));parent.appendChild(x);return x}
